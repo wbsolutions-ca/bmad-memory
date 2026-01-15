@@ -10,6 +10,20 @@
 | **RAM**     | 4GB            | 8GB+        | For Docker services |
 | **Disk**    | 2GB free       | 5GB+        | For Docker images + data |
 
+## Python Dependencies
+
+The module requires Python packages for core functionality. These are automatically installed by the Docker services, but if you're developing or debugging locally:
+
+```bash
+# Install core dependencies
+pip install -r requirements.txt
+
+# Install development dependencies (testing, linting)
+pip install -r requirements-dev.txt
+```
+
+**Note:** Docker installation handles all dependencies automatically.
+
 ## Prerequisites
 
 ### 1. Install Python 3.10+
@@ -216,6 +230,42 @@ docker compose -f docker/docker-compose.yml up -d
 
 ```bash
 python scripts/health-check.py
+```
+
+## Upgrading
+
+### Upgrading from v1.0.0 to v1.0.1
+
+If you already have v1.0.0 installed, upgrade by re-running the installer:
+
+```bash
+# 1. Navigate to installation directory
+cd /path/to/target-project
+
+# 2. Pull latest changes (if installed from Git)
+git pull origin main
+
+# 3. Run installer to update
+./scripts/install.sh .
+```
+
+**What gets upgraded:**
+- Docker services restart with new configurations
+- Hook scripts update to latest versions
+- Docker volumes persist automatically (your data is safe)
+
+**No manual migration needed** - The installer handles all updates automatically.
+
+### Version Check
+
+To verify your installed version:
+
+```bash
+# Check Docker Compose version (if using Git)
+git describe --tags
+
+# Or check CHANGELOG.md
+cat CHANGELOG.md | head -20
 ```
 
 ## Post-Installation Verification

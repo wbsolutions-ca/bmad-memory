@@ -295,6 +295,11 @@ check_disk_space() {
     local required_gb=5
     local install_path="${INSTALL_DIR:-$HOME}"
 
+    # Use parent directory if INSTALL_DIR doesn't exist yet
+    if [[ ! -d "$install_path" ]]; then
+        install_path="$(dirname "$install_path")"
+    fi
+
     # Get available space in GB (portable across Linux/macOS)
     local available_kb
     available_kb=$(df -k "$install_path" 2>/dev/null | tail -1 | awk '{print $4}')
@@ -476,14 +481,15 @@ start_services() {
 # Wait for services to be healthy (AC 7.1.7)
 wait_for_services() {
     log_info "Waiting for services to be ready..."
+    log_info "Note: First start may take 1-2 minutes to download embedding model (~500MB)"
 
-    local max_attempts=60
+    local max_attempts=${WAIT_TIMEOUT:-180}
     local attempt=0
 
     # Wait for Qdrant using localhost health check (2026 best practice)
     echo -n "  Qdrant ($QDRANT_PORT): "
     while [[ $attempt -lt $max_attempts ]]; do
-        if curl -sf --connect-timeout 2 --max-time 5 "http://127.0.0.1:$QDRANT_PORT/health" &> /dev/null; then
+        if curl -sf --connect-timeout 2 --max-time 5 "http://127.0.0.1:$QDRANT_PORT/" &> /dev/null; then
             echo -e "${GREEN}ready${NC}"
             break
         fi
@@ -494,7 +500,7 @@ wait_for_services() {
 
     if [[ $attempt -eq $max_attempts ]]; then
         echo -e "${RED}timeout${NC}"
-        log_error "Qdrant failed to start within 60 seconds."
+        log_error "Qdrant failed to start within ${max_attempts} seconds."
         echo ""
         echo "Check logs for details:"
         echo "  cd $INSTALL_DIR/docker && docker compose logs qdrant"
@@ -511,6 +517,10 @@ wait_for_services() {
             echo -e "${GREEN}ready${NC}"
             break
         fi
+        # Show progress every 30 seconds
+        if [[ $((attempt % 30)) -eq 0 && $attempt -gt 0 ]]; then
+            echo -n " [${attempt}s/${max_attempts}s] "
+        fi
         echo -n "."
         sleep 1
         ((attempt++))
@@ -518,13 +528,14 @@ wait_for_services() {
 
     if [[ $attempt -eq $max_attempts ]]; then
         echo -e "${RED}timeout${NC}"
-        log_error "Embedding service failed to start within 60 seconds."
+        log_error "Embedding service failed to start within ${max_attempts} seconds."
         echo ""
         echo "Check logs for details:"
         echo "  cd $INSTALL_DIR/docker && docker compose logs embedding"
         echo ""
-        echo "NOTE: Embedding model (Nomic Embed Code 7B) takes 10-30s to load on first start."
-        echo "      If this persists, check available disk space (requires ~7GB)."
+        echo "NOTE: First start downloads ~500MB model from HuggingFace (may take 1-2 min)."
+        echo "      Subsequent starts load from cache (~5 seconds)."
+        echo "      If this persists, check network connection and available disk space."
         echo ""
         echo "NO FALLBACK: Service health is required for installation."
         exit 1

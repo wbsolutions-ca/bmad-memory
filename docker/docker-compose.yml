@@ -26,6 +26,8 @@ services:
     container_name: memory-embedding
     ports:
       - "127.0.0.1:${EMBEDDING_PORT:-28080}:8080"
+    volumes:
+      - huggingface_cache:/root/.cache/huggingface
     environment:
       - MODEL_NAME=jinaai/jina-embeddings-v2-base-code
       - VECTOR_DIMENSIONS=768
@@ -36,7 +38,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
-      start_period: 60s
+      start_period: 120s
     deploy:
       resources:
         limits:
@@ -178,4 +180,6 @@ volumes:
   prometheus_data:
     driver: local
   grafana_data:
+    driver: local
+  huggingface_cache:
     driver: local

@@ -20,6 +20,23 @@ lsof -i :28080  # Embedding
 lsof -i :28000  # Monitoring API
 ```
 
+## Known Issues in v1.0.0
+
+### Embedding Model Re-downloads on Every Restart
+**Fixed in**: v1.0.1
+**Symptom**: First container start takes 80-90 seconds to download embedding model. Subsequent restarts also take 80-90 seconds.
+**Workaround**: None - upgrade to v1.0.1 which persists the model cache.
+
+### Installer Times Out on First Start
+**Fixed in**: v1.0.1
+**Symptom**: Installation appears to fail with "Timed out waiting for services" but services actually work.
+**Workaround**: Ignore the error if `docker compose ps` shows services as healthy. Or upgrade to v1.0.1.
+
+### Missing requirements.txt
+**Fixed in**: v1.0.1
+**Symptom**: Cannot install Python dependencies for testing.
+**Workaround**: Use `requirements-dev.txt` or upgrade to v1.0.1.
+
 ## Services Won't Start
 
 ### Symptom: Docker Compose Fails

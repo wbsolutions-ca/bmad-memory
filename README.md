@@ -1,5 +1,10 @@
 # BMAD Memory Module
 
+[![Version](https://img.shields.io/badge/version-1.0.1-blue.svg)](https://github.com/wbsolutions-ca/bmad-memory/releases)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![Docker](https://img.shields.io/badge/docker-20.10+-blue.svg)](https://www.docker.com/)
+
 > Persistent semantic memory for Claude Code - capture implementations, recall patterns, build faster.
 
 ## Features
